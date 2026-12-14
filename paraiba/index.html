@@ -57,7 +57,7 @@ body{font-family:"Cormorant Garamond",Garamond,serif;color:var(--ink);font-varia
 @keyframes shade{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
 /* a page that bends as it turns, like real paper */
 .bend{position:absolute;top:0;width:var(--pw);height:var(--ph);transform-style:preserve-3d;z-index:999;pointer-events:none}
-.strip{position:absolute;top:0;height:var(--ph);transform-origin:left center;transform-style:preserve-3d}
+.strip{position:absolute;top:0;height:var(--ph);transform-origin:left center;transform-style:preserve-3d;will-change:transform}
 .sf,.sb{position:absolute;top:0;left:0;height:100%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper)}
 .sb{transform:rotateY(180deg)}
 .pw{position:absolute;top:0;width:var(--pw);height:var(--ph)}
@@ -387,7 +387,7 @@ body:after{width:64vmax;height:64vmax;right:-22vmax;bottom:-26vmax;background:ra
   }
 
   // ---------- the bending page ----------
-  const PW = 420, NS = 22, TURN_MS = 1350, BEND = 64;
+  const PW = 420, TURN_MS = 1350, BEND = 64; let NS = 16;
   function cloneVal(sec) {
     const c = sec.cloneNode(true), a = sec.querySelectorAll('input,select'), z = c.querySelectorAll('input,select');
     a.forEach((el, i) => { if (el.type === 'radio' || el.type === 'checkbox') z[i].checked = el.checked; else z[i].value = el.value; });
@@ -396,7 +396,8 @@ body:after{width:64vmax;height:64vmax;right:-22vmax;bottom:-26vmax;background:ra
   function bendStart(leaf, dir) {
     const fr = leaf.querySelector('.face.front > .page'), bk = leaf.querySelector('.face.back > .page');
     const root = document.createElement('div'); root.className = 'bend'; root.style.left = single ? '0' : '50%';
-    const w = PW / NS, ww = w + 1, strips = [], lights = [];
+    NS = single ? 8 : 16;
+    const w = PW / NS, ww = w + 2, strips = [], lights = [];
     let parent = root;
     for (let i = 0; i < NS; i++) {
       const st = document.createElement('div'); st.className = 'strip'; st.style.left = i ? w + 'px' : '0'; st.style.width = ww + 'px';
