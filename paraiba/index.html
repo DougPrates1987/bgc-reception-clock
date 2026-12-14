@@ -383,7 +383,7 @@ body:after{width:64vmax;height:64vmax;right:-22vmax;bottom:-26vmax;background:ra
     const b = bendStart(moving, d);
     if (!single) { const tf = nf === 0 ? 'translateX(-25%)' : (nf === maxF() ? 'translateX(25%)' : 'none'); book.style.transform = tf;
       book.classList.toggle('closed-front', nf === 0); book.classList.toggle('closed-back', nf === maxF()); }
-    bendAnimate(b, d > 0 ? 0 : 1, d > 0 ? 1 : 0, TURN_MS, () => { f = nf; bendEnd(b); busy = false; });
+    bendAnimate(b, d > 0 ? 0 : 1, d > 0 ? 1 : 0, b.mobile ? 850 : TURN_MS, () => { f = nf; bendEnd(b); busy = false; });
   }
 
   // ---------- the bending page ----------
@@ -394,9 +394,16 @@ body:after{width:64vmax;height:64vmax;right:-22vmax;bottom:-26vmax;background:ra
     c.setAttribute('aria-hidden', 'true'); c.inert = true; return c;
   }
   function bendStart(leaf, dir) {
+    if (single) {
+      const b = { mobile: true, leaf, shade: leaf.querySelector('.front .shade'), dir };
+      leaf.classList.add('drag');
+      leaf.style.zIndex = '999';
+      leaf.style.opacity = '1';
+      bendPose(b, dir > 0 ? 0 : 1);
+      return b;
+    }
     const fr = leaf.querySelector('.face.front > .page'), bk = leaf.querySelector('.face.back > .page');
-    const root = document.createElement('div'); root.className = 'bend'; root.style.left = single ? '0' : '50%';
-    NS = single ? 8 : 16;
+    const root = document.createElement('div'); root.className = 'bend'; root.style.left = '50%';
     const w = PW / NS, ww = w + 2, strips = [], lights = [];
     let parent = root;
     for (let i = 0; i < NS; i++) {
@@ -415,6 +422,11 @@ body:after{width:64vmax;height:64vmax;right:-22vmax;bottom:-26vmax;background:ra
   }
   function bendPose(b, p) {
     b.p = p;
+    if (b.mobile) {
+      b.leaf.style.transform = 'rotateY(' + (-90 * p) + 'deg)';
+      b.shade.style.opacity = String(Math.sin(Math.PI * p));
+      return;
+    }
     const k = BEND * Math.pow(Math.sin(p * Math.PI), 0.8) * (1.12 - 0.28 * p), s = b.dir;
     let a = -180 * p + s * 0.55 * k; const inc = -s * k / (NS - 1);
     b.strips.forEach((st, i) => {
@@ -423,7 +435,6 @@ body:after{width:64vmax;height:64vmax;right:-22vmax;bottom:-26vmax;background:ra
       const lt = (0.2 * Math.abs(Math.sin(a * Math.PI / 180))).toFixed(3);
       b.lights[i][0].style.opacity = lt; b.lights[i][1].style.opacity = lt;
     });
-    if (single) b.root.style.opacity = String(Math.max(0, 1 - Math.max(0, p - .72) * 3.6));
   }
   function bendAnimate(b, from, to, ms, done) {
     const t0 = performance.now(), ease = t => { const e = -(Math.cos(Math.PI * t) - 1) / 2; return e + (t - e) * 0.18 * (1 - t); };
@@ -438,7 +449,15 @@ body:after{width:64vmax;height:64vmax;right:-22vmax;bottom:-26vmax;background:ra
     requestAnimationFrame(step);
     setTimeout(finish, ms + 300);   // safety: never leave a page half turned (e.g. tab in background)
   }
-  function bendEnd(b) { render(true); b.leaf.style.visibility = ''; b.root.remove(); }
+  function bendEnd(b) {
+    if (b.mobile) {
+      b.shade.style.opacity = '';
+      b.leaf.style.opacity = '';
+      render(true);
+      b.leaf.classList.remove('drag');
+      return;
+    }
+    render(true); b.leaf.style.visibility = ''; b.root.remove(); }
   function nudge() {   // gentle hint that the reply comes first
     const s = pages[FORM].querySelector('.send'); s.animate([{transform:'none'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:380});
     const empty = [...pages[FORM].querySelectorAll('[required]')].find(i => !i.value.trim()); if (empty) empty.focus({preventScroll:true});
@@ -492,7 +511,7 @@ body:after{width:64vmax;height:64vmax;right:-22vmax;bottom:-26vmax;background:ra
     const target = commit ? (d.dir > 0 ? 1 : 0) : (d.dir > 0 ? 0 : 1);
     if (commit && !single) { const nf = f + d.dir; book.style.transform = nf === 0 ? 'translateX(-25%)' : (nf === maxF() ? 'translateX(25%)' : 'none');
       book.classList.toggle('closed-front', nf === 0); book.classList.toggle('closed-back', nf === maxF()); }
-    bendAnimate(b, cur, target, Math.max(350, TURN_MS * Math.abs(target - cur)), () => { if (commit) f += d.dir; bendEnd(b); busy = false; });
+    bendAnimate(b, cur, target, Math.max(350, (b.mobile ? 850 : TURN_MS) * Math.abs(target - cur)), () => { if (commit) f += d.dir; bendEnd(b); busy = false; });
   });
 
   // ---------- form ----------
