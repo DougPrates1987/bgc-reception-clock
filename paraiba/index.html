@@ -543,7 +543,8 @@ body:after{width:64vmax;height:64vmax;right:-22vmax;bottom:-26vmax;background:ra
         t.querySelector('#mailReply').href = mailHref; box.style.display = ''; openMail(mailHref);
       }
       t.querySelector('#cal').style.display = yes ? 'block' : 'none';
-      submitted = true; document.activeElement.blur(); go(1);
+      submitted = true; document.activeElement.blur();
+      if (lastShown() < THANKS) go(1); else render(true);  // on a two-page spread the thank-you page is already in view
     });
   });
 
