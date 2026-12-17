@@ -526,14 +526,48 @@ body:after{width:64vmax;height:64vmax;right:-22vmax;bottom:-26vmax;background:ra
     let bad = null;
     form.querySelectorAll('[required]').forEach(i => { const b = !i.value.trim() || (i.type === 'email' && !i.checkValidity()); i.classList.toggle('bad', b); if (b && !bad) bad = i; });
     if (bad) { bad.focus(); return; }
-    const yes = form.attending.value === 'yes', t = pages[THANKS];
-    t.classList.remove('wait');
-    t.querySelector('#tTitle').textContent = 'Thank you.';
-    t.querySelector('#tText').textContent = 'Please send the email to complete your reply.';
-    t.querySelector('#cal').style.display = yes ? 'block' : 'none';
-    const mailHref = replyMail(yes); t.querySelector('#mailReply').href = mailHref; openMail(mailHref);
-    submitted = true; document.activeElement.blur(); go(1);
+    const yes = form.attending.value === 'yes', t = pages[THANKS], btn = form.querySelector('.send');
+    if (btn.disabled) return;
+    const label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…';
+    sendReply(yes).then(ok => {
+      btn.disabled = false; btn.textContent = label;
+      t.classList.remove('wait');
+      t.querySelector('#tTitle').textContent = 'Thank you.';
+      const box = t.querySelector('.sendmail');
+      if (ok) {
+        t.querySelector('#tText').textContent = 'Your reply has been received.';
+        box.style.display = 'none';
+      } else {  // the service could not be reached: fall back to the guest's own email app
+        const mailHref = replyMail(yes);
+        t.querySelector('#tText').textContent = 'Please send the email to complete your reply.';
+        t.querySelector('#mailReply').href = mailHref; box.style.display = ''; openMail(mailHref);
+      }
+      t.querySelector('#cal').style.display = yes ? 'block' : 'none';
+      submitted = true; document.activeElement.blur(); go(1);
+    });
   });
+
+  // ---------- reply sent straight from the page to the organizers ----------
+  const RSVP_TO = 'mz.douglasprates@gmail.com', RSVP_CC = 'Dougprates@ymail.com';
+  async function sendReply(yes) {
+    const v = n => ((form.elements[n] && form.elements[n].value) || '').trim();
+    const name = (v('first_name') + ' ' + v('last_name')).trim(), co = v('company');
+    const data = {
+      _subject: 'RSVP Paraíba · ' + (yes ? 'Accepts' : 'Declines') + ' · ' + name + (co ? ' · ' + co : ''),
+      _template: 'table', _captcha: 'false', _cc: RSVP_CC, _replyto: v('email'),
+      'RSVP': yes ? 'Joyfully accepts' : 'Regretfully declines',
+      'Name': name, 'Company': co, 'Position': v('position') || '—', 'Email': v('email'),
+      'Phone': yes ? (v('phone') || '—') : '—',
+      'Guest': yes ? (gs.value === '1' ? (v('guest_name') || 'Yes, one guest') : 'Attending alone') : '—'
+    };
+    try {
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
+      const r = await fetch('https://formsubmit.co/ajax/' + RSVP_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data), signal: ctl.signal });
+      clearTimeout(timer);
+      const j = await r.json().catch(() => ({}));
+      return r.ok && String(j.success) === 'true';
+    } catch (e) { return false; }
+  }
 
   // ---------- reply by email: works for every guest, no account needed ----------
   function replyMail(yes) {
