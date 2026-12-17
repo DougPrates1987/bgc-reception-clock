@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><pre id="o">...</pre>
+<script>
+fetch('https://script.google.com/macros/s/AKfycby7eohp3KmL35E4t4ZBBOWD-JXjtKRaJfRh5IiW6FZA0NsIQ1t_nMfqw9vww77yT9sLtQ/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({rsvp:'Declines',name:'Teste Diag',company:'BGC (teste)',position:'',email:'mz.douglasprates@gmail.com',phone:'',guest:''})})
+.then(r=>r.text().then(t=>{o.textContent='HTTP '+r.status+' '+r.url+'\n'+t.slice(0,500)}))
+.catch(e=>{o.textContent='ERRO '+e})
+</script>
