@@ -144,7 +144,7 @@ body{font-family:"Cormorant Garamond",Garamond,serif;color:var(--ink);font-varia
 .opt{font-style:italic;text-transform:none;letter-spacing:.04em;font-weight:400}
 .gname{display:none}.gname.on{display:block}
 .send{display:block;margin:20px auto 0;padding:12px 40px;background:transparent;color:var(--ink);border:1px solid var(--ink);cursor:pointer;font:inherit;font-size:11px;font-weight:600;letter-spacing:.36em;padding-left:calc(40px + .36em);text-transform:uppercase;transition:background .35s,color .35s}
-.send:hover{background:var(--ink);color:#fff}
+.send{border-color:var(--turq);color:#007E81;transition:background .3s,color .3s,box-shadow .3s}.send:hover,.send:focus-visible{background:linear-gradient(135deg,#00A5A8,#1478B4);border-color:transparent;color:#fff;box-shadow:0 6px 18px -8px rgba(0,149,152,.55)}.send:disabled{opacity:.6;cursor:default}
 
 /* ---------- thanks ---------- */
 .thanks{justify-content:center}
@@ -157,11 +157,11 @@ body{font-family:"Cormorant Garamond",Garamond,serif;color:var(--ink);font-varia
 .cal .alt{font-size:14px;margin-top:12px;color:var(--soft)}
 .cal .alt a{color:var(--soft);text-underline-offset:3px;text-decoration-color:var(--line)}
 .sendmail{margin-top:20px}
-.mailbtn{display:inline-block;padding:12px 26px;background:var(--ink);color:#fff!important;text-decoration:none;font-size:11.5px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;transition:background .25s}
-.mailbtn:hover{background:var(--blue)}
+.mailbtn{display:inline-block;padding:12px 26px;background:linear-gradient(135deg,#00A5A8,#1478B4);box-shadow:0 6px 18px -8px rgba(0,149,152,.55);color:#fff!important;text-decoration:none;font-size:11.5px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;transition:background .25s}
+.mailbtn:hover{background:linear-gradient(135deg,#00979A,#0F68A0)}
 .thanks .cal{margin-top:22px}
 .pending{display:none}
-.thanks.wait .done{display:none}.thanks.wait .pending{display:block}
+.thanks.wait .done{display:none}.thanks.wait .pending{display:flex;justify-content:center}
 
 /* ---------- contact & back ---------- */
 .contact{justify-content:space-between;padding:58px 46px 50px}
@@ -288,7 +288,7 @@ body:after{width:64vmax;height:64vmax;right:-22vmax;bottom:-26vmax;background:ra
 </section>
 
 <section class="page thanks wait" data-label="THANK YOU">
-  <div class="pending"></div>
+  <div class="pending"><div class="cal7"><div class="caps">February</div><div class="yr">2027</div><div class="dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="days"><span></span><span class="on">1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span></div><div class="when7">Monday evening · 6:30 PM</div></div></div>
   <div class="done">
     <div class="caps">Kindly RSVP</div>
     <h2 id="tTitle">Thank you.</h2>
