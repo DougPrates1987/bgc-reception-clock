@@ -549,25 +549,26 @@ body:after{width:64vmax;height:64vmax;right:-22vmax;bottom:-26vmax;background:ra
   });
 
   // ---------- reply sent straight from the page to the organizers ----------
-  const RSVP_TO = 'contact@theparaibabook.com', RSVP_CC = 'victorlima@bgcltda.com,mz.douglasprates@gmail.com';
+  const RSVP_URL = 'https://script.google.com/macros/s/AKfycby7eohp3KmL35E4t4ZBBOWD-JXjtKRaJfRh5IiW6FZA0NsIQ1t_nMfqw9vww77yT9sLtQ/exec';  // endereço do serviço de respostas (Google Apps Script)
   async function sendReply(yes) {
     const v = n => ((form.elements[n] && form.elements[n].value) || '').trim();
-    const name = (v('first_name') + ' ' + v('last_name')).trim(), co = v('company');
+    if (!RSVP_URL) return false;
     const data = {
-      _subject: 'RSVP Paraíba · ' + (yes ? 'Accepts' : 'Declines') + ' · ' + name + (co ? ' · ' + co : ''),
-      _template: 'table', _captcha: 'false', _cc: RSVP_CC, _replyto: v('email'),
-      'RSVP': yes ? 'Joyfully accepts' : 'Regretfully declines',
-      'Name': name, 'Company': co, 'Position': v('position') || '—', 'Email': v('email'),
-      'Phone': yes ? (v('phone') || '—') : '—',
-      'Guest': yes ? (gs.value === '1' ? (v('guest_name') || 'Yes, one guest') : 'Attending alone') : '—'
+      rsvp: yes ? 'Accepts' : 'Declines',
+      name: (v('first_name') + ' ' + v('last_name')).trim(), company: v('company'), position: v('position'),
+      email: v('email'), phone: yes ? v('phone') : '',
+      guest: yes ? (gs.value === '1' ? (v('guest_name') || 'Yes, one guest') : 'Attending alone') : ''
     };
-    try {
-      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
-      const r = await fetch('https://formsubmit.co/ajax/' + RSVP_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data), signal: ctl.signal });
-      clearTimeout(timer);
-      const j = await r.json().catch(() => ({}));
-      return r.ok && String(j.success) === 'true';
-    } catch (e) { return false; }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+        const r = await fetch(RSVP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: ctl.signal });
+        clearTimeout(timer);
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.ok === true) return true;
+      } catch (e) {}
+    }
+    return false;
   }
 
   // ---------- reply by email: works for every guest, no account needed ----------
