@@ -124,7 +124,8 @@ body{font-family:"Cormorant Garamond",Garamond,serif;color:var(--ink);font-varia
 .form{padding:36px 34px 30px;text-align:left;align-items:stretch;justify-content:center}
 .form .hd{text-align:center}
 .form h2{font-weight:300;font-size:32px;margin-top:6px}
-.choice{display:flex;justify-content:center;gap:26px;margin:20px 0 22px}
+.form .by{font-style:italic;font-size:15px;color:var(--turq);margin-top:4px}
+.choice{display:flex;justify-content:center;gap:26px;margin:14px 0 20px}
 .choice label{cursor:pointer;display:flex;align-items:center;gap:9px;font-size:17px;color:var(--soft);transition:color .3s}
 .choice input{position:absolute;opacity:0;pointer-events:none}
 .choice i{width:13px;height:13px;border-radius:50%;border:1px solid #B9BFC4;position:relative;flex:none;transition:border-color .3s}
@@ -262,7 +263,7 @@ body:after{width:64vmax;height:64vmax;right:-22vmax;bottom:-26vmax;background:ra
 </section>
 
 <section class="page form" data-label="YOUR REPLY">
-  <div class="hd"><div class="caps">February 1, 2027</div><h2>Kindly RSVP</h2></div>
+  <div class="hd"><div class="caps">February 1, 2027</div><h2>Kindly RSVP</h2><p class="by">Kindly reply by January 25, 2027</p></div>
   <form id="rsvp" novalidate>
     <div class="choice" role="radiogroup" aria-label="Attendance">
       <label><input type="radio" name="attending" value="yes" checked><i></i>Joyfully accepts</label>
